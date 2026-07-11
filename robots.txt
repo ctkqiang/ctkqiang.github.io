@@ -1,18 +1,26 @@
 User-agent: *
 Allow: /
-Allow: /index.html
-Allow: /pages/
-Allow: /assets/
-Allow: /styles/
-Disallow: /pages/no-jap.html
+Disallow: /private/
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://www.ctkqiang.xin/sitemap.xml
 
 User-agent: Baiduspider
 Allow: /
+Disallow: /private/
+Disallow: /admin/
 
-Sitemap: https://ctkqiang.github.io/sitemap.xml
+User-agent: Googlebot
+Allow: /
+Disallow: /private/
+Disallow: /admin/
 
-# Crawl-delay
-Crawl-delay: 1000000
+User-agent: Sogou web spider
+Allow: /
 
-# Host
-Host: https://www.ctkqiang.xin
+User-agent: 360Spider
+Allow: /
+
+User-agent: Bingbot
+Allow: /
