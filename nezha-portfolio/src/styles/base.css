@@ -1,0 +1,374 @@
+/* ============================================
+   魔童哪吒 - 基础样式
+   Base: NeZha Untamed
+   ============================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--nz-font-body);
+  font-size: var(--nz-text-base);
+  line-height: 1.6;
+  color: var(--nz-text-ash);
+  background: var(--nz-void);
+  overflow-x: hidden;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  cursor: default;
+}
+
+/* === 全局火焰氛围 === */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 20% 100%, rgba(230, 57, 70, 0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 0%, rgba(255, 107, 26, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(157, 78, 221, 0.03) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* === 全局噪声纹理 === */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03' /%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--nz-font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--nz-text-bone);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--nz-t-fast);
+}
+
+a:hover {
+  color: var(--nz-flame-bright);
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+}
+
+/* === 滚动条 === */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--nz-abyss);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--nz-flame-mid), var(--nz-flame-deep));
+  border-radius: var(--nz-radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--nz-flame-bright), var(--nz-flame-mid));
+}
+
+::selection {
+  background: var(--nz-flame-mid);
+  color: var(--nz-void);
+}
+
+/* === 布局辅助 === */
+.container {
+  width: 100%;
+  max-width: var(--nz-container);
+  margin: 0 auto;
+  padding: 0 var(--nz-gutter);
+  position: relative;
+  z-index: var(--nz-z-content);
+}
+
+.section {
+  padding: var(--nz-space-5xl) 0;
+  position: relative;
+  z-index: var(--nz-z-base);
+}
+
+/* === 标题样式 === */
+.section-title {
+  font-size: var(--nz-text-5xl);
+  text-align: center;
+  margin-bottom: var(--nz-space-md);
+  background: linear-gradient(135deg, var(--nz-gold-radiant) 0%, var(--nz-flame-bright) 30%, var(--nz-flame-mid) 60%, var(--nz-flame-deep) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nz-space-md);
+  letter-spacing: 0.05em;
+}
+
+.section-title i {
+  -webkit-text-fill-color: var(--nz-flame-bright);
+  filter: drop-shadow(0 0 10px rgba(255, 107, 26, 0.5));
+  animation: nz-fire-breath 2s ease-in-out infinite;
+}
+
+.section-subtitle {
+  text-align: center;
+  color: var(--nz-text-mist);
+  font-size: var(--nz-text-lg);
+  max-width: 640px;
+  margin: 0 auto var(--nz-space-3xl);
+  line-height: 1.8;
+  font-style: italic;
+}
+
+/* === 分隔线 === */
+.section-divider {
+  width: 100px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--nz-flame-deep), var(--nz-flame-mid), var(--nz-gold-solid), var(--nz-flame-mid), var(--nz-flame-deep), transparent);
+  margin: 0 auto var(--nz-space-2xl);
+  border-radius: var(--nz-radius-full);
+  position: relative;
+  overflow: hidden;
+}
+
+.section-divider::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--nz-flame-core), transparent);
+  animation: nz-sweep-light 3s ease-in-out infinite;
+}
+
+/* === 玻璃卡片 === */
+.glass-card {
+  background: var(--nz-glass-dark);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--nz-glass-border);
+  border-radius: var(--nz-radius-xl);
+  box-shadow: var(--nz-shadow-deep);
+  transition: all var(--nz-t-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 182, 39, 0.05), transparent);
+  transition: left 0.6s var(--nz-ease-flame);
+}
+
+.glass-card:hover {
+  border-color: var(--nz-glass-border-bright);
+  box-shadow: var(--nz-glow-flame), var(--nz-shadow-deep);
+  transform: translateY(-5px);
+}
+
+.glass-card:hover::before {
+  left: 100%;
+}
+
+/* === 按钮 === */
+.nezha-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nz-space-sm);
+  padding: var(--nz-space-md) var(--nz-space-xl);
+  font-weight: 600;
+  font-size: var(--nz-text-base);
+  border-radius: var(--nz-radius-lg);
+  transition: all var(--nz-t-normal);
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.03em;
+}
+
+.nezha-btn-primary {
+  background: var(--nz-gradient-flame);
+  color: var(--nz-void);
+  box-shadow: var(--nz-glow-flame);
+  font-weight: 700;
+}
+
+.nezha-btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s var(--nz-ease-flame);
+}
+
+.nezha-btn-primary:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 0 40px rgba(255, 107, 26, 0.7), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.nezha-btn-primary:hover::after {
+  left: 100%;
+}
+
+.nezha-btn-outline {
+  background: transparent;
+  color: var(--nz-flame-bright);
+  border: 2px solid var(--nz-flame-mid);
+  position: relative;
+}
+
+.nezha-btn-outline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--nz-gradient-flame);
+  opacity: 0;
+  transition: opacity var(--nz-t-normal);
+  z-index: -1;
+}
+
+.nezha-btn-outline:hover {
+  color: var(--nz-void);
+  border-color: var(--nz-flame-bright);
+  box-shadow: var(--nz-glow-flame);
+  transform: translateY(-3px);
+}
+
+.nezha-btn-outline:hover::before {
+  opacity: 1;
+}
+
+.nezha-btn.w-full {
+  width: 100%;
+}
+
+/* === 渐变文字 === */
+.gradient-text {
+  background: linear-gradient(135deg, var(--nz-gold-radiant), var(--nz-flame-bright), var(--nz-flame-mid), var(--nz-flame-deep));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-gold {
+  background: linear-gradient(135deg, var(--nz-gold-radiant), var(--nz-gold-solid), var(--nz-gold-deep));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-fire {
+  background: linear-gradient(135deg, var(--nz-flame-bright), var(--nz-flame-mid), var(--nz-flame-deep));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* === 文字发光 === */
+.text-glow {
+  text-shadow: 0 0 10px rgba(255, 107, 26, 0.5), 0 0 20px rgba(255, 107, 26, 0.3);
+}
+
+.text-glow-gold {
+  text-shadow: 0 0 10px rgba(255, 214, 10, 0.5), 0 0 20px rgba(255, 214, 10, 0.3);
+}
+
+.text-glow-blood {
+  text-shadow: 0 0 10px rgba(230, 57, 70, 0.5), 0 0 20px rgba(230, 57, 70, 0.3);
+}
+
+/* === 响应式 === */
+@media (max-width: 768px) {
+  .section {
+    padding: var(--nz-space-3xl) 0;
+  }
+
+  .section-title {
+    font-size: var(--nz-text-4xl);
+  }
+
+  .section-subtitle {
+    font-size: var(--nz-text-base);
+  }
+}

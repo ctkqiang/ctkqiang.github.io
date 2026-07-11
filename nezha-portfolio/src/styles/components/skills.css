@@ -1,0 +1,881 @@
+/* ============================================
+   魔童哪吒 - 技能树面板
+   Skill Tree Panel: NeZha Untamed
+   Game-style skill tree with fire ambient,
+   rotating cosmic ring radar, and flame bars.
+   ============================================ */
+
+/* === 1. Section Shell + Fire Ambient === */
+.skills-section {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 107, 26, 0.10) 0%, transparent 55%),
+    radial-gradient(ellipse at 15% 100%, rgba(230, 57, 70, 0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 80%, rgba(157, 78, 221, 0.05) 0%, transparent 60%),
+    linear-gradient(180deg, var(--nz-void) 0%, var(--nz-abyss) 40%, var(--nz-dark-storm) 70%, var(--nz-void) 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* drifting fire ambience layer */
+.skills-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 107, 26, 0.06) 0%, transparent 25%),
+    radial-gradient(circle at 70% 60%, rgba(230, 57, 70, 0.05) 0%, transparent 30%),
+    radial-gradient(circle at 40% 85%, rgba(255, 182, 39, 0.04) 0%, transparent 20%);
+  background-size: 200% 200%;
+  animation: nz-bg-pan 30s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ember glow streak at the bottom */
+.skills-section::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 107, 26, 0.08) 60%, rgba(230, 57, 70, 0.12) 100%);
+  filter: blur(20px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ensure content sits above ambient layers */
+.skills-section .container {
+  position: relative;
+  z-index: var(--nz-z-content);
+}
+
+/* === 2. Content Grid === */
+.skills-content {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: var(--nz-space-3xl);
+  align-items: start;
+  margin-top: var(--nz-space-3xl);
+}
+
+/* === 3. Radar Chart — Cosmic Ring Panel === */
+.chart-container {
+  position: relative;
+  padding: var(--nz-space-2xl);
+  background: var(--nz-glass-dark);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--nz-glass-border);
+  border-radius: var(--nz-radius-2xl);
+  box-shadow: var(--nz-shadow-abyss);
+  overflow: hidden;
+  animation: nz-fade-left 0.8s var(--nz-ease-flame) both;
+}
+
+/* glowing inner edge */
+.chart-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg,
+    rgba(255, 182, 39, 0.5) 0%,
+    rgba(255, 107, 26, 0.2) 30%,
+    transparent 50%,
+    rgba(230, 57, 70, 0.3) 80%,
+    rgba(255, 182, 39, 0.4) 100%);
+  background-size: 200% 200%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: nz-border-flow 6s linear infinite;
+  pointer-events: none;
+}
+
+/* chart wrapper holds the canvas + rotating ring */
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chart-wrapper canvas {
+  position: relative;
+  z-index: 2;
+}
+
+/* rotating cosmic ring behind the radar */
+.chart-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 320px;
+  height: 320px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 182, 39, 0.25);
+  box-shadow:
+    0 0 40px rgba(255, 107, 26, 0.25),
+    inset 0 0 40px rgba(255, 107, 26, 0.08);
+  animation: nz-cosmic-spin 18s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* inner pulse ring */
+.chart-glow::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70%;
+  height: 70%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 214, 10, 0.15);
+  animation: nz-pulse-ring 3s ease-out infinite;
+}
+
+/* outer slow counter-rotating ring */
+.chart-glow::after {
+  content: '';
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  border: 1px dotted rgba(230, 57, 70, 0.2);
+  animation: nz-cosmic-spin 28s linear infinite reverse;
+}
+
+.chart-container:hover .chart-glow {
+  border-color: rgba(255, 182, 39, 0.5);
+  box-shadow:
+    0 0 60px rgba(255, 107, 26, 0.4),
+    inset 0 0 50px rgba(255, 107, 26, 0.12);
+}
+
+/* === 4. Skills List — Game Skill Panel === */
+.skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nz-space-2xl);
+  padding: var(--nz-space-2xl);
+  background: var(--nz-glass-dark);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--nz-glass-border);
+  border-radius: var(--nz-radius-2xl);
+  box-shadow: var(--nz-shadow-abyss);
+  position: relative;
+  overflow: hidden;
+  animation: nz-fade-right 0.8s var(--nz-ease-flame) both;
+}
+
+/* top accent bar like a game panel header strip */
+.skills-list::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    var(--nz-flame-deep) 0%,
+    var(--nz-flame-mid) 30%,
+    var(--nz-gold-solid) 50%,
+    var(--nz-flame-mid) 70%,
+    var(--nz-flame-deep) 100%);
+  background-size: 200% 100%;
+  animation: nz-border-flow 4s linear infinite;
+}
+
+/* sweep light on hover */
+.skills-list::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 182, 39, 0.04), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.8s var(--nz-ease-flame);
+  pointer-events: none;
+}
+
+.skills-list:hover::after {
+  left: 150%;
+}
+
+/* === 5. Skill Category — Game Skill Node === */
+.skill-category {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nz-space-lg);
+  padding: var(--nz-space-xl);
+  background:
+    linear-gradient(135deg, var(--nz-glass-flame) 0%, transparent 60%),
+    rgba(10, 10, 15, 0.5);
+  border: 1px solid rgba(255, 182, 39, 0.12);
+  border-radius: var(--nz-radius-xl);
+  position: relative;
+  transition: all var(--nz-t-normal);
+}
+
+.skill-category::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--nz-gradient-flame);
+  border-radius: var(--nz-radius-xl) 0 0 var(--nz-radius-xl);
+  opacity: 0.6;
+  transition: opacity var(--nz-t-normal), width var(--nz-t-normal);
+}
+
+.skill-category:hover {
+  border-color: rgba(255, 182, 39, 0.35);
+  background:
+    linear-gradient(135deg, var(--nz-glass-flame) 0%, var(--nz-glass-gold) 100%),
+    rgba(10, 10, 15, 0.5);
+  box-shadow: var(--nz-glow-flame), var(--nz-shadow-mid);
+  transform: translateX(4px);
+}
+
+.skill-category:hover::before {
+  opacity: 1;
+  width: 5px;
+}
+
+/* === 6. Category Header === */
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: var(--nz-space-md);
+  padding-bottom: var(--nz-space-md);
+  border-bottom: 1px solid rgba(255, 182, 39, 0.1);
+}
+
+.category-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--nz-radius-lg);
+  background: var(--nz-gradient-flame);
+  color: var(--nz-void);
+  font-size: var(--nz-text-lg);
+  box-shadow: var(--nz-glow-flame);
+  flex-shrink: 0;
+  animation: nz-fire-breath 3s ease-in-out infinite;
+}
+
+.skill-category:hover .category-icon {
+  animation: nz-heartbeat 1.5s ease-in-out infinite;
+}
+
+.category-name {
+  font-family: var(--nz-font-display);
+  font-size: var(--nz-text-xl);
+  font-weight: 700;
+  color: var(--nz-text-bone);
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 12px rgba(255, 182, 39, 0.3);
+}
+
+/* === 7. Skill Item === */
+.skill-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nz-space-sm);
+  padding: var(--nz-space-sm) 0;
+  transition: transform var(--nz-t-fast);
+}
+
+.skill-item:hover {
+  transform: translateX(6px);
+}
+
+.skill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.skill-name {
+  font-family: var(--nz-font-body);
+  font-size: var(--nz-text-base);
+  font-weight: 500;
+  color: var(--nz-text-ash);
+  letter-spacing: 0.02em;
+  transition: color var(--nz-t-fast);
+}
+
+.skill-item:hover .skill-name {
+  color: var(--nz-text-bone);
+}
+
+.skill-level {
+  font-family: var(--nz-font-mono);
+  font-size: var(--nz-text-sm);
+  font-weight: 700;
+  color: var(--nz-gold-solid);
+  text-shadow: 0 0 8px rgba(255, 214, 10, 0.4);
+  letter-spacing: 0.05em;
+}
+
+/* === 8. Skill Bar — Flame Track === */
+.skill-bar {
+  position: relative;
+  height: 10px;
+  background: rgba(5, 5, 5, 0.8);
+  border: 1px solid rgba(255, 182, 39, 0.1);
+  border-radius: var(--nz-radius-full);
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* tick marks for a game-panel feel */
+.skill-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 9px,
+    rgba(255, 255, 255, 0.04) 9px,
+    rgba(255, 255, 255, 0.04) 10px
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* === 9. Skill Bar Fill — Flame Gradient === */
+.skill-bar-fill {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(90deg,
+    var(--nz-flame-deep) 0%,
+    var(--nz-flame-mid) 35%,
+    var(--nz-flame-bright) 65%,
+    var(--nz-gold-solid) 100%);
+  border-radius: var(--nz-radius-full);
+  box-shadow:
+    0 0 12px rgba(255, 107, 26, 0.6),
+    0 0 24px rgba(255, 107, 26, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: width 0.4s var(--nz-ease-flame);
+  overflow: hidden;
+}
+
+/* moving flame shimmer inside the fill */
+.skill-bar-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.15) 40%,
+    rgba(255, 245, 230, 0.35) 50%,
+    rgba(255, 255, 255, 0.15) 60%,
+    transparent 100%);
+  transform: translateX(-100%) skewX(-20deg);
+  animation: nz-sweep-light 2.5s ease-in-out infinite;
+}
+
+/* flame tip glow at the leading edge */
+.skill-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--nz-gold-radiant);
+  box-shadow:
+    0 0 10px var(--nz-gold-solid),
+    0 0 20px var(--nz-flame-bright),
+    0 0 30px var(--nz-flame-mid);
+  animation: nz-heartbeat 1.2s ease-in-out infinite;
+}
+
+/* === 10. Skill Bar Glow — Outer Aura === */
+.skill-bar-glow {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  height: calc(100% + 4px);
+  width: 0;
+  border-radius: var(--nz-radius-full);
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 107, 26, 0.15) 50%,
+    rgba(255, 214, 10, 0.25) 100%);
+  filter: blur(6px);
+  pointer-events: none;
+  transition: width 0.4s var(--nz-ease-flame);
+  z-index: 0;
+}
+
+.skill-item:hover .skill-bar-fill {
+  box-shadow:
+    0 0 18px rgba(255, 107, 26, 0.8),
+    0 0 36px rgba(255, 107, 26, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.skill-item:hover .skill-bar-fill::after {
+  width: 12px;
+  height: 12px;
+  box-shadow:
+    0 0 16px var(--nz-gold-solid),
+    0 0 32px var(--nz-flame-bright),
+    0 0 48px var(--nz-flame-mid);
+}
+
+/* === 11. Entrance Stagger === */
+.skill-category:nth-child(1) { animation: nz-fade-up 0.6s var(--nz-ease-flame) 0.1s both; }
+.skill-category:nth-child(2) { animation: nz-fade-up 0.6s var(--nz-ease-flame) 0.2s both; }
+.skill-category:nth-child(3) { animation: nz-fade-up 0.6s var(--nz-ease-flame) 0.3s both; }
+.skill-category:nth-child(4) { animation: nz-fade-up 0.6s var(--nz-ease-flame) 0.4s both; }
+.skill-category:nth-child(5) { animation: nz-fade-up 0.6s var(--nz-ease-flame) 0.5s both; }
+
+.skill-item {
+  animation: nz-fade-scale 0.5s var(--nz-ease-bounce) both;
+}
+
+.skill-item:nth-child(1) { animation-delay: 0.15s; }
+.skill-item:nth-child(2) { animation-delay: 0.25s; }
+.skill-item:nth-child(3) { animation-delay: 0.35s; }
+.skill-item:nth-child(4) { animation-delay: 0.45s; }
+.skill-item:nth-child(5) { animation-delay: 0.55s; }
+.skill-item:nth-child(6) { animation-delay: 0.65s; }
+
+/* === 12. Responsive === */
+@media (max-width: 992px) {
+  .skills-content {
+    grid-template-columns: 1fr;
+    gap: var(--nz-space-2xl);
+  }
+
+  .chart-wrapper {
+    height: 340px;
+  }
+
+  .chart-glow {
+    width: 280px;
+    height: 280px;
+  }
+
+  .skills-list {
+    padding: var(--nz-space-xl);
+  }
+}
+
+@media (max-width: 768px) {
+  .skills-content {
+    gap: var(--nz-space-xl);
+  }
+
+  .chart-container {
+    padding: var(--nz-space-xl);
+  }
+
+  .chart-wrapper {
+    height: 300px;
+  }
+
+  .chart-glow {
+    width: 240px;
+    height: 240px;
+  }
+
+  .skills-list {
+    padding: var(--nz-space-lg);
+    gap: var(--nz-space-xl);
+  }
+
+  .skill-category {
+    padding: var(--nz-space-lg);
+  }
+
+  .category-icon {
+    width: 38px;
+    height: 38px;
+    font-size: var(--nz-text-base);
+  }
+
+  .category-name {
+    font-size: var(--nz-text-lg);
+  }
+
+  .skill-bar {
+    height: 8px;
+  }
+}
+
+@media (max-width: 576px) {
+  .chart-container {
+    padding: var(--nz-space-md);
+  }
+
+  .chart-wrapper {
+    height: 260px;
+  }
+
+  .chart-glow {
+    width: 200px;
+    height: 200px;
+  }
+
+  .skills-list {
+    padding: var(--nz-space-md);
+    gap: var(--nz-space-lg);
+  }
+
+  .skill-category {
+    padding: var(--nz-space-md);
+    gap: var(--nz-space-md);
+  }
+
+  .category-header {
+    gap: var(--nz-space-sm);
+    padding-bottom: var(--nz-space-sm);
+  }
+
+  .category-icon {
+    width: 34px;
+    height: 34px;
+    font-size: var(--nz-text-sm);
+  }
+
+  .category-name {
+    font-size: var(--nz-text-base);
+  }
+
+  .skill-name {
+    font-size: var(--nz-text-sm);
+  }
+
+  .skill-level {
+    font-size: var(--nz-text-xs);
+  }
+
+  .skill-bar {
+    height: 7px;
+  }
+
+  .skill-item:hover {
+    transform: none;
+  }
+
+  .skill-category:hover {
+    transform: none;
+  }
+}
+
+/* === 13. Chart Title === */
+.chart-title {
+  display: flex;
+  align-items: center;
+  gap: var(--nz-space-md);
+  font-family: var(--nz-font-display);
+  font-size: var(--nz-text-xl);
+  color: var(--nz-text-bone);
+  margin-bottom: var(--nz-space-xl);
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 12px rgba(255, 182, 39, 0.2);
+}
+
+.chart-title i {
+  color: var(--nz-flame-bright);
+  filter: drop-shadow(0 0 6px rgba(255, 107, 26, 0.5));
+  animation: nz-fire-breath 2s ease-in-out infinite;
+}
+
+/* === 14. Skills List Area === */
+.skills-list-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nz-space-xl);
+  animation: nz-fade-right 0.8s var(--nz-ease-flame) 0.1s both;
+}
+
+/* === 15. Category Tabs === */
+.category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nz-space-sm);
+}
+
+.category-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--nz-space-sm);
+  padding: var(--nz-space-sm) var(--nz-space-lg);
+  background: var(--nz-glass-dark);
+  border: 1px solid var(--nz-glass-border);
+  border-radius: var(--nz-radius-full);
+  color: var(--nz-text-mist);
+  font-size: var(--nz-text-sm);
+  font-weight: 500;
+  transition: all var(--nz-t-normal);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.category-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--nz-gradient-flame);
+  opacity: 0;
+  transition: opacity var(--nz-t-normal);
+  border-radius: inherit;
+}
+
+.category-tab span,
+.category-tab i {
+  position: relative;
+  z-index: 1;
+}
+
+.category-tab:hover {
+  transform: translateY(-2px);
+  border-color: var(--nz-glass-border-bright);
+  color: var(--nz-flame-bright);
+  box-shadow: var(--nz-glow-flame);
+}
+
+.category-tab.active {
+  border-color: transparent;
+  color: var(--nz-void);
+  font-weight: 700;
+  box-shadow: var(--nz-glow-flame);
+}
+
+.category-tab.active::before {
+  opacity: 1;
+}
+
+/* === 16. List Title === */
+.list-title {
+  display: flex;
+  align-items: center;
+  gap: var(--nz-space-md);
+  font-family: var(--nz-font-display);
+  font-size: var(--nz-text-xl);
+  color: var(--nz-text-bone);
+  margin-bottom: var(--nz-space-lg);
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 12px rgba(255, 182, 39, 0.2);
+}
+
+.list-title i {
+  color: var(--nz-flame-bright);
+  filter: drop-shadow(0 0 6px rgba(255, 107, 26, 0.5));
+}
+
+/* === 17. Skill Items Container === */
+.skill-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nz-space-lg);
+}
+
+/* === 18. Tech Stack Section === */
+.tech-stack-section {
+  margin-top: var(--nz-space-4xl);
+  position: relative;
+  z-index: var(--nz-z-content);
+}
+
+.tech-stack-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nz-space-md);
+  font-family: var(--nz-font-display);
+  font-size: var(--nz-text-2xl);
+  color: var(--nz-text-bone);
+  margin-bottom: var(--nz-space-2xl);
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 12px rgba(255, 182, 39, 0.2);
+}
+
+.tech-stack-title i {
+  color: var(--nz-flame-bright);
+  filter: drop-shadow(0 0 8px rgba(255, 107, 26, 0.5));
+  animation: nz-fire-breath 2s ease-in-out infinite;
+}
+
+.tech-stack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--nz-space-md);
+}
+
+/* === 19. Tech Card · Brand Logo Card === */
+.tech-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nz-space-sm);
+  padding: var(--nz-space-lg) var(--nz-space-md);
+  background: var(--nz-glass-dark);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--nz-glass-border);
+  border-radius: var(--nz-radius-xl);
+  transition: all var(--nz-t-normal);
+  position: relative;
+  overflow: hidden;
+  animation: nz-fade-scale 0.5s var(--nz-ease-bounce) both;
+}
+
+.tech-card:nth-child(1) { animation-delay: 0.1s; }
+.tech-card:nth-child(2) { animation-delay: 0.15s; }
+.tech-card:nth-child(3) { animation-delay: 0.2s; }
+.tech-card:nth-child(4) { animation-delay: 0.25s; }
+.tech-card:nth-child(5) { animation-delay: 0.3s; }
+.tech-card:nth-child(6) { animation-delay: 0.35s; }
+.tech-card:nth-child(7) { animation-delay: 0.4s; }
+.tech-card:nth-child(8) { animation-delay: 0.45s; }
+.tech-card:nth-child(n+9) { animation-delay: 0.5s; }
+
+/* 扫光底纹 */
+.tech-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--nz-glass-flame) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity var(--nz-t-normal);
+  pointer-events: none;
+}
+
+.tech-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 182, 39, 0.08), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s var(--nz-ease-flame);
+  pointer-events: none;
+}
+
+.tech-card:hover {
+  transform: translateY(-6px) scale(1.05);
+  border-color: var(--nz-glass-border-bright);
+  box-shadow: var(--nz-glow-flame), var(--nz-shadow-mid);
+}
+
+.tech-card:hover::before {
+  opacity: 1;
+}
+
+.tech-card:hover::after {
+  left: 150%;
+}
+
+.tech-card i {
+  font-size: 2.5rem;
+  line-height: 1;
+  transition: transform var(--nz-t-normal);
+  filter: drop-shadow(0 0 8px rgba(255, 182, 39, 0.15));
+}
+
+.tech-card:hover i {
+  transform: scale(1.15) rotate(-5deg);
+  animation: nz-heartbeat 1.5s ease-in-out infinite;
+}
+
+.tech-name {
+  font-family: var(--nz-font-body);
+  font-size: var(--nz-text-sm);
+  font-weight: 500;
+  color: var(--nz-text-ash);
+  letter-spacing: 0.02em;
+  transition: color var(--nz-t-fast);
+}
+
+.tech-card:hover .tech-name {
+  color: var(--nz-gold-radiant);
+  text-shadow: 0 0 8px rgba(255, 214, 10, 0.4);
+}
+
+/* === 20. Responsive for Tech Stack === */
+@media (max-width: 768px) {
+  .tech-stack-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: var(--nz-space-sm);
+  }
+
+  .tech-card {
+    padding: var(--nz-space-md) var(--nz-space-sm);
+  }
+
+  .tech-card i {
+    font-size: 2rem;
+  }
+
+  .tech-name {
+    font-size: var(--nz-text-xs);
+  }
+
+  .tech-stack-title {
+    font-size: var(--nz-text-xl);
+  }
+}
+
+@media (max-width: 576px) {
+  .tech-stack-grid {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  }
+
+  .tech-card i {
+    font-size: 1.75rem;
+  }
+}
+
+/* === 21. Reduced Motion === */
+@media (prefers-reduced-motion: reduce) {
+  .chart-glow,
+  .chart-glow::before,
+  .chart-glow::after,
+  .category-icon,
+  .skill-bar-fill::before,
+  .skill-bar-fill::after,
+  .skills-section::before,
+  .skills-list::before,
+  .skills-list::after,
+  .chart-title i,
+  .tech-stack-title i,
+  .tech-card i {
+    animation: none;
+  }
+
+  .skill-category,
+  .skill-item,
+  .chart-container,
+  .skills-list,
+  .tech-card {
+    animation: none;
+  }
+}
