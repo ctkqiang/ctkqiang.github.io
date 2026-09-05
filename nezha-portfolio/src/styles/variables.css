@@ -70,11 +70,11 @@
   --nz-shadow-mid: 0 8px 25px -5px rgba(0, 0, 0, 0.5);
   --nz-shadow-glow-flame: 0 0 20px rgba(255, 107, 26, 0.3), 0 10px 30px -5px rgba(0, 0, 0, 0.5);
 
-  /* === 字体 === */
-  --nz-font-display: 'ZCOOL KuaiLe', 'Ma Shan Zheng', 'Noto Serif SC', serif;
-  --nz-font-body: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-  --nz-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  --nz-font-decorative: 'Long Cang', 'ZCOOL XiaoWei', serif;
+  /* === 字体（系统字体栈，不依赖外部 CDN，任何网络环境都稳定渲染）=== */
+  --nz-font-display: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --nz-font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --nz-font-mono: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace;
+  --nz-font-decorative: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Serif SC', serif;
 
   /* === 文字尺寸 === */
   --nz-text-xs: 0.7rem;
@@ -143,6 +143,6 @@
   --nz-gradient-void: linear-gradient(180deg, var(--nz-void) 0%, var(--nz-abyss) 50%, var(--nz-dark-storm) 100%);
   --nz-gradient-fire-rain: linear-gradient(180deg, transparent 0%, rgba(255, 107, 26, 0.05) 30%, rgba(230, 57, 70, 0.08) 60%, rgba(139, 0, 0, 0.12) 100%);
 
-  /* === 背景图 === */
-  --nz-bg-hero: url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Abstract%20dark%20Chinese%20mythology%20atmosphere%2C%20swirling%20crimson%20flames%20and%20golden%20lotus%20petals%2C%20ancient%20Chinese%20golden%20rings%20floating%2C%20purple%20mystical%20mist%2C%20dark%20storm%20clouds%20with%20lightning%2C%20cinematic%20dramatic%20lighting%2C%20epic%20fantasy%20game%20background%2C%20no%20human%20figure%2C%20abstract%20elemental%20composition%2C%20deep%20red%20gold%20purple%20color%20palette%2C%20ultra%20detailed%20digital%20painting%2C%20movie%20poster%20quality&image_size=landscape_16_9');
+  /* === 背景图（纯 CSS，无外部依赖）=== */
+  --nz-bg-hero: linear-gradient(180deg, #0a0a0f 0%, #10060a 40%, #1a0705 70%, #050505 100%);
 }
