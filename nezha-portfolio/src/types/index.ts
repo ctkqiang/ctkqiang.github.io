@@ -1,137 +1,117 @@
-export interface Project {
-  id: string;
-  title: string;
-  titleEn: string;
-  description: string;
-  descriptionEn: string;
-  category: ProjectCategory;
-  tags: string[];
-  image: string;
-  githubUrl?: string;
-  liveUrl?: string;
-  featured?: boolean;
-  createdAt: string;
-  stars?: number;
-  forks?: number;
-}
+export type Locale = 'zh' | 'en';
+export type PolarityTheme = 'demon' | 'pearl';
 
-export type ProjectCategory = 
+export type ProjectCategory =
   | 'all'
-  | 'web'
-  | 'app'
-  | 'ai'
-  | 'security'
-  | 'data'
-  | 'blockchain'
-  | 'iot';
+  | 'org'
+  | 'redteam'
+  | 'blueteam'
+  | 'osint-mcp'
+  | 'hardware-mobile'
+  | 'systems-ai';
 
-export interface Skill {
-  name: string;
-  level: number;
-  category: SkillCategory;
-  icon?: string;
-  description?: string;
+export type RepoOwner = 'NezhaCyber' | 'ctkqiang';
+
+export type RelicType =
+  | 'qiankun'
+  | 'spear'
+  | 'wheels'
+  | 'sash'
+  | 'lotus'
+  | 'cauldron'
+  | 'seal';
+
+export interface Bilingual {
+  zh: string;
+  en: string;
 }
 
-export type SkillCategory =
-  | 'frontend'
-  | 'backend'
-  | 'database'
-  | 'devops'
-  | 'mobile'
-  | 'ai'
-  | 'security'
-  | 'embedded'
-  | 'tools';
-
-export interface SkillCategoryData {
-  id: SkillCategory;
-  name: string;
-  nameEn: string;
-  icon: string;
-  skills: Skill[];
-}
-
-export interface BlogPost {
+export interface ProjectItem {
   id: string;
-  title: string;
-  titleEn: string;
-  excerpt: string;
-  excerptEn: string;
-  content?: string;
-  date: string;
-  category: string;
+  title: Bilingual;
+  subtitle: Bilingual;
+  description: Bilingual;
+  highlights: Bilingual[];
+  category: Exclude<ProjectCategory, 'all' | 'org'>;
+  owner: RepoOwner;
+  relic?: RelicType;
+  language: string;
+  tags: string[];
+  repoName?: string;
+  githubUrl: string;
+  liveUrl?: string;
   image?: string;
-  url: string;
+  metrics?: string;
+  featured?: boolean;
+  crownPick?: boolean;
+  starsFallback?: number;
+  year: string;
 }
 
-export interface ContactInfo {
-  email: string;
-  address: string;
-  qq: string;
-  wechat: string;
-  dingtalk: string;
-}
-
-export interface SocialLink {
-  name: string;
-  icon: string;
-  url: string;
-  color: string;
-}
-
-export interface NavItem {
+export interface SecurityAdvisory {
   id: string;
-  label: string;
-  labelEn: string;
-  href: string;
-  icon?: string;
+  code: string;
+  kind: 'CVE' | 'CNVD' | 'RESEARCH';
+  target: string;
+  severity: 'CRITICAL' | 'HIGH' | 'CERTIFIED';
+  title: Bilingual;
+  summary: Bilingual;
+  year: string;
+  link?: string;
 }
 
-export interface PersonalInfo {
-  name: string;
-  nameEn: string;
-  title: string;
-  titleEn: string;
-  subtitle: string;
-  subtitleEn: string;
-  tagline: string;
-  taglineEn: string;
-  bio: string;
-  bioEn: string;
-  avatar: string;
-  heroImage: string;
-  aboutImage: string;
-  location: string;
-  email?: string;
-  phone?: string;
-  yearsExperience?: number;
+export interface CareerMilestone {
+  id: string;
+  period: string;
+  company: Bilingual;
+  role: Bilingual;
+  location: Bilingual;
+  chapter: Bilingual;
+  impactMetric: string;
+  summary: Bilingual;
+  achievements: Bilingual[];
+  stack: string[];
 }
 
-export type Language = 'zh' | 'en';
-
-export interface AppState {
-  language: Language;
-  isMenuOpen: boolean;
-  isScrolled: boolean;
-  showBackToTop: boolean;
-  activeSection: string;
+export interface SkillGroup {
+  id: string;
+  name: Bilingual;
+  tagline: Bilingual;
+  skills: {
+    name: string;
+    level: number;
+    note: Bilingual;
+  }[];
 }
 
-export interface GithubRepo {
+export interface NezhaQuote {
+  id: string;
+  film: 'nezha1' | 'nezha2';
+  polarity: 'demon' | 'pearl';
+  zh: string;
+  en: string;
+  speaker: Bilingual;
+  context: Bilingual;
+  resonance: Bilingual;
+}
+
+export interface LotusPetal {
   id: number;
-  name: string;
+  title: Bilingual;
+  kanji: string;
+  filmRef: Bilingual;
+  story: Bilingual;
+  accent: string;
+}
+
+export interface GithubRepoStats {
   full_name: string;
-  description: string;
-  html_url: string;
-  homepage: string;
+  name: string;
+  owner: string;
   stargazers_count: number;
   forks_count: number;
-  language: string;
-  topics: string[];
-  created_at: string;
-  updated_at: string;
+  language: string | null;
+  html_url: string;
+  description: string | null;
   pushed_at: string;
-  archived: boolean;
-  fork: boolean;
 }

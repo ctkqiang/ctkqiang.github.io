@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   玄墨朱砂 · 莲火重塑  (Obsidian Ink, Mineral Cinnabar, Antique Bronze & Xuan Paper)
+   Dual Polarity Theme:
+     - .dark  => 魔丸 · 玄墨 (Demon Pill / Obsidian Lacquer Ink)
+     - .light => 灵珠 · 宣纸 (Spirit Pearl / Archival Rice Paper)
+   Zero AI-slop neon gradients. Editorial restraint + cinema-grade contrast.
+   ============================================================================ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-cinnabar: var(--cinnabar);
+  --color-bronze: var(--bronze);
+  --color-pearl: var(--pearl);
+  --color-xuan: var(--xuan);
+
+  --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-sans: "Noto Sans SC", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-calligraphy: "Ma Shan Zheng", "Noto Serif SC", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root,
+.dark {
+  --background: #09080A;
+  --foreground: #F2ECE1;
+  --card: #121013;
+  --card-foreground: #F2ECE1;
+  --popover: #141115;
+  --popover-foreground: #F2ECE1;
+  --primary: #C8232C;
+  --primary-foreground: #FBF6EE;
+  --secondary: #1B171D;
+  --secondary-foreground: #E5DCD0;
+  --muted: #171419;
+  --muted-foreground: #968C80;
+  --accent: #221B1F;
+  --accent-foreground: #F2ECE1;
+  --destructive: #B91C1C;
+  --destructive-foreground: #FEF2F2;
+  --border: #272126;
+  --input: #272126;
+  --ring: #D4A359;
+
+  --cinnabar: #C8232C;
+  --bronze: #D4A359;
+  --pearl: #5EA7BE;
+  --xuan: #F2ECE1;
+
+  --radius: 0.5rem;
+}
+
+.light {
+  --background: #F6F1E7;
+  --foreground: #191614;
+  --card: #FBF8F1;
+  --card-foreground: #191614;
+  --popover: #FDFBF7;
+  --popover-foreground: #191614;
+  --primary: #B41F27;
+  --primary-foreground: #FBF6EE;
+  --secondary: #EDE5D7;
+  --secondary-foreground: #2A2420;
+  --muted: #EBE3D5;
+  --muted-foreground: #665D54;
+  --accent: #E6DCCB;
+  --accent-foreground: #191614;
+  --destructive: #991B1B;
+  --destructive-foreground: #FEF2F2;
+  --border: #DDD3C3;
+  --input: #DDD3C3;
+  --ring: #B41F27;
+
+  --cinnabar: #B41F27;
+  --bronze: #9D7231;
+  --pearl: #256E87;
+  --xuan: #191614;
+
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Tactile fine paper / lacquer grain overlay (barely perceptible, high craft) */
+.ink-grain {
+  background-image: radial-gradient(rgba(212, 163, 89, 0.04) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+.light .ink-grain {
+  background-image: radial-gradient(rgba(25, 22, 20, 0.045) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+/* Traditional Chinese Seal Stamp (朱砂印章) */
+.seal-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--cinnabar);
+  color: var(--cinnabar);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  position: relative;
+}
+
+.seal-stamp::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 0.75px solid color-mix(in srgb, var(--cinnabar) 45%, transparent);
+  pointer-events: none;
+}
+
+/* Vertical Editorial Marginalia (竖排边注) */
+.vertical-rl {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+/* Subtle horizontal ink rule */
+.ink-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bronze) 45%, transparent) 20%,
+    color-mix(in srgb, var(--cinnabar) 55%, transparent) 50%,
+    color-mix(in srgb, var(--bronze) 45%, transparent) 80%,
+    transparent 100%
+  );
+}
+
+/* Radix accordion keyframes */
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+.animate-accordion-down {
+  animation: accordion-down 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-accordion-up {
+  animation: accordion-up 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--border) 90%, var(--bronze) 25%);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cinnabar);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
